@@ -322,10 +322,11 @@ class RemainSensorEntity(BaseSensorEntity):
     _attr_native_unit_of_measurement = UnitOfTime.MINUTES
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_default_value: Any = 0
+    _max_minutes = 5000  # anything above reads 0
 
     def _update_value(self, val: Any) -> Any:
         ival = int(val)
-        if ival < 0 or ival > 5000:
+        if ival < 0 or ival > self._max_minutes:
             ival = 0
 
         return super()._update_value(ival)
@@ -381,6 +382,21 @@ class MilliVoltSensorEntity(BaseSensorEntity):
     _attr_suggested_unit_of_measurement = UnitOfElectricPotential.VOLT
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_default_value: Any = 3
+
+
+class CellVoltSensorEntity(MilliVoltSensorEntity):
+    """One element of a cell voltage array, keyed as e.g. "bmsMaster.cellVol[0]"."""
+
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_suggested_display_precision = 3
+
+    def _adopt_json_key(self, key: str) -> str:
+        if not self._device.flat_json():
+            return key
+        # Flat params hold "bmsMaster.cellVol" as one literal field name, so only
+        # that name may be quoted; the index has to stay outside of the quotes.
+        field, index = key.removesuffix("]").split("[")
+        return f"'{field}'[{index}]"
 
 
 class BeSensorEntity(BaseSensorEntity):

@@ -312,6 +312,70 @@ from Home Assistant.
 
 </p></details>
 
+<details><summary> DELTA_3_CLASSIC <i>(sensors: 32, switches: 8, sliders: 5, selects: 6)</i> </summary>
+<p>
+
+*Sensors*
+- Main Battery Level
+- Main Design Capacity  _(disabled)_
+- Main Full Capacity  _(disabled)_
+- Main Remain Capacity  _(disabled)_
+- State of Health
+- Battery Level
+- Battery Charging State
+- Total In Power (energy:  _[Device Name]_ Total In Energy)
+- Total Out Power (energy:  _[Device Name]_ Total Out Energy)
+- Solar In Power
+- Solar In Current
+- AC In Power
+- AC Out Power
+- AC In Volts
+- AC Out Volts
+- DC Out Power
+- Type-C (1) Out Power
+- USB QC (1) Out Power
+- USB QC (2) Out Power
+- Charge Remaining Time
+- Discharge Remaining Time
+- Remaining Time
+- PCS DC Temperature
+- PCS AC Temperature
+- Battery Temperature
+- Max Cell Temperature  _(disabled)_
+- Battery Volts  _(disabled)_
+- Min Cell Volts  _(disabled)_
+- Max Cell Volts  _(disabled)_
+- Cycles
+- Solar In Energy
+- Status
+
+*Switches*
+- Beeper
+- AC Enabled
+- X-Boost Enabled
+- DC (12V) Enabled
+- USB Enabled
+- AC Always On
+- Backup Reserve Enabled
+- Grid Bypass
+
+*Sliders (numbers)*
+- Max Charge Level
+- Min Discharge Level
+- AC Charging Power
+- Backup Reserve Level
+- Backup Reserve SOC
+
+*Selects*
+- Energy Strategy
+- AC Charging Mode
+- Screen Timeout
+- Unit Timeout
+- AC Timeout
+- DC (12V) Timeout
+
+</p></details>
+
 <details><summary> DELTA_3_1500 <i>(sensors: 44, switches: 9, sliders: 4, selects: 5)</i> </summary>
 <p>
 
@@ -387,6 +451,62 @@ from Home Assistant.
 
 </p></details>
 
+<details><summary> DELTA_3_AIR_1000 <i>(sensors: 30, switches: 4, sliders: 4, selects: 5)</i> </summary>
+<p>
+
+*Sensors*
+- Main Battery Level
+- Main Design Capacity  _(disabled)_
+- Main Full Capacity  _(disabled)_
+- Main Remain Capacity  _(disabled)_
+- State of Health
+- Battery Level
+- Battery Charging State
+- Total In Power (energy:  _[Device Name]_ Total In Energy)
+- Total Out Power (energy:  _[Device Name]_ Total Out Energy)
+- Solar In Power
+- Solar In Current
+- AC In Power
+- AC Out Power
+- AC In Volts
+- AC Out Volts
+- Type-C Out Power
+- USB Out Power
+- Charge Remaining Time
+- Discharge Remaining Time
+- Remaining Time
+- PCS DC Temperature
+- PCS AC Temperature
+- Battery Temperature
+- Max Cell Temperature  _(disabled)_
+- Battery Volts  _(disabled)_
+- Min Cell Volts  _(disabled)_
+- Max Cell Volts  _(disabled)_
+- Cycles
+- Solar In Energy
+- Status
+
+*Switches*
+- AC Enabled
+- X-Boost Enabled
+- Output Port Memory
+- High-Sensitivity UPS Mode
+
+*Sliders (numbers)*
+- Max Charge Level
+- Min Discharge Level
+- AC Charging Power
+- Screen Brightness
+
+*Selects*
+- AC Charging Mode
+- Screen Timeout
+- Unit Timeout
+- AC Timeout
+- Car Input Current
+
+</p></details>
+
 <details><summary> DELTA_3_MAX_PLUS <i>(sensors: 32, switches: 8, sliders: 5, selects: 7)</i> </summary>
 <p>
 
@@ -452,7 +572,7 @@ from Home Assistant.
 
 </p></details>
 
-<details><summary> RIVER_2 <i>(sensors: 43, binary_sensors: 1, switches: 9, sliders: 5, selects: 5)</i> </summary>
+<details><summary> RIVER_2 <i>(sensors: 47, binary_sensors: 1, switches: 9, sliders: 5, selects: 5)</i> </summary>
 <p>
 
 *Sensors*
@@ -482,6 +602,10 @@ from Home Assistant.
 - USB Out Power
 - DC Mode
 - MPPT Fault
+- BMS Error Code  _(disabled)_
+- BMS Fault  _(disabled)_
+- Inverter Error Code  _(disabled)_
+- PD Error Code  _(disabled)_
 - Charge Remaining Time
 - Discharge Remaining Time
 - Remaining Time
@@ -651,7 +775,7 @@ from Home Assistant.
 
 </p></details>
 
-<details><summary> RIVER_3 <i>(sensors: 52, switches: 6, sliders: 4, selects: 6)</i> </summary>
+<details><summary> RIVER_3 <i>(sensors: 68, switches: 6, sliders: 4, selects: 6)</i> </summary>
 <p>
 
 *Sensors*
@@ -671,6 +795,7 @@ from Home Assistant.
 - AC In Volts
 - DC Out Power
 - Type-C (1) Out Power
+- Type-C (2) Out Power  _(auto)_
 - USB QC (1) Out Power
 - USB QC (2) Out Power
 - Charge Remaining Time
@@ -707,6 +832,21 @@ from Home Assistant.
 - Battery Remaining Capacity  _(disabled)_
 - Error Code
 - Status
+- Slave 1 Battery Level  _(auto)_
+- Slave 1 Battery Level (Precise)  _(disabled)_
+- Slave 1 Design Capacity  _(disabled)_
+- Slave 1 Full Capacity  _(disabled)_
+- Slave 1 Remain Capacity  _(disabled)_
+- Slave 1 State of Health  _(auto)_
+- Slave 1 Battery Temperature  _(auto)_
+- Slave 1 Min Cell Temperature  _(disabled)_
+- Slave 1 Max Cell Temperature  _(disabled)_
+- Slave 1 Battery Volts  _(disabled)_
+- Slave 1 Min Cell Volts  _(disabled)_
+- Slave 1 Max Cell Volts  _(disabled)_
+- Slave 1 Cycles  _(auto)_
+- Slave 1 In Power  _(auto)_
+- Slave 1 Out Power  _(auto)_
 
 *Switches*
 - Beeper
@@ -732,7 +872,7 @@ from Home Assistant.
 
 </p></details>
 
-<details><summary> RIVER_3_PLUS <i>(sensors: 52, switches: 6, sliders: 4, selects: 6)</i> </summary>
+<details><summary> RIVER_3_PLUS <i>(sensors: 68, switches: 6, sliders: 4, selects: 6)</i> </summary>
 <p>
 
 *Sensors*
@@ -752,6 +892,7 @@ from Home Assistant.
 - AC In Volts
 - DC Out Power
 - Type-C (1) Out Power
+- Type-C (2) Out Power  _(auto)_
 - USB QC (1) Out Power
 - USB QC (2) Out Power
 - Charge Remaining Time
@@ -788,6 +929,21 @@ from Home Assistant.
 - Battery Remaining Capacity  _(disabled)_
 - Error Code
 - Status
+- Slave 1 Battery Level  _(auto)_
+- Slave 1 Battery Level (Precise)  _(disabled)_
+- Slave 1 Design Capacity  _(disabled)_
+- Slave 1 Full Capacity  _(disabled)_
+- Slave 1 Remain Capacity  _(disabled)_
+- Slave 1 State of Health  _(auto)_
+- Slave 1 Battery Temperature  _(auto)_
+- Slave 1 Min Cell Temperature  _(disabled)_
+- Slave 1 Max Cell Temperature  _(disabled)_
+- Slave 1 Battery Volts  _(disabled)_
+- Slave 1 Min Cell Volts  _(disabled)_
+- Slave 1 Max Cell Volts  _(disabled)_
+- Slave 1 Cycles  _(auto)_
+- Slave 1 In Power  _(auto)_
+- Slave 1 Out Power  _(auto)_
 
 *Switches*
 - Beeper
@@ -813,7 +969,7 @@ from Home Assistant.
 
 </p></details>
 
-<details><summary> DELTA_PRO <i>(sensors: 71, switches: 6, sliders: 6, selects: 4)</i> </summary>
+<details><summary> DELTA_PRO <i>(sensors: 97, switches: 6, sliders: 6, selects: 4)</i> </summary>
 <p>
 
 *Sensors*
@@ -854,6 +1010,32 @@ from Home Assistant.
 - Battery Volts  _(disabled)_
 - Min Cell Volts  _(disabled)_
 - Max Cell Volts  _(disabled)_
+- Cell Voltage Difference  _(disabled)_
+- Cell 1 Voltage  _(disabled)_
+- Cell 2 Voltage  _(disabled)_
+- Cell 3 Voltage  _(disabled)_
+- Cell 4 Voltage  _(disabled)_
+- Cell 5 Voltage  _(disabled)_
+- Cell 6 Voltage  _(disabled)_
+- Cell 7 Voltage  _(disabled)_
+- Cell 8 Voltage  _(disabled)_
+- Cell 9 Voltage  _(disabled)_
+- Cell 10 Voltage  _(disabled)_
+- Cell 11 Voltage  _(disabled)_
+- Cell 12 Voltage  _(disabled)_
+- Cell 13 Voltage  _(disabled)_
+- Cell 14 Voltage  _(disabled)_
+- Cell 15 Voltage  _(disabled)_
+- Balance State  _(disabled)_
+- Inverter Error Code  _(disabled)_
+- PD Error Code  _(disabled)_
+- BMS Error Code  _(disabled)_
+- BMS All Error Code  _(disabled)_
+- BMS Fault  _(disabled)_
+- BMS All Fault  _(disabled)_
+- MPPT Fault Code  _(disabled)_
+- Overload State  _(disabled)_
+- BMS Warning State  _(disabled)_
 - Solar In Energy
 - Battery Charge Energy from AC
 - Battery Charge Energy from DC
@@ -1190,7 +1372,7 @@ from Home Assistant.
 
 </p></details>
 
-<details><summary> OCEAN_SMART_PANEL <i>(sensors: 143, binary_sensors: 4)</i> </summary>
+<details><summary> OCEAN_SMART_PANEL <i>(sensors: 143, binary_sensors: 44)</i> </summary>
 <p>
 
 *Sensors*
@@ -1333,20 +1515,60 @@ from Home Assistant.
 - Grid Power
 - Grid Import Power (energy:  _[Device Name]_ Grid Import Energy)
 - Grid Export Power (energy:  _[Device Name]_ Grid Export Energy)
-- Grid Meter 964  _(disabled)_
-- Grid Meter 965  _(disabled)_
-- Grid Meter 966  _(disabled)_
-- Grid Meter 967  _(disabled)_
+- Grid L1 Reactive Power  _(disabled)_
+- Grid L2 Reactive Power  _(disabled)_
+- Grid L1 Apparent Power  _(disabled)_
+- Grid L2 Apparent Power  _(disabled)_
 
 *Binary sensors*
 - Grid
 - Grid Energized
 - EPS Mode  _(disabled)_
 - Storm Guard  _(disabled)_
+- Circuit 1 On  _(disabled)_
+- Circuit 2 On  _(disabled)_
+- Circuit 3 On  _(disabled)_
+- Circuit 4 On  _(disabled)_
+- Circuit 5 On  _(disabled)_
+- Circuit 6 On  _(disabled)_
+- Circuit 7 On  _(disabled)_
+- Circuit 8 On  _(disabled)_
+- Circuit 9 On  _(disabled)_
+- Circuit 10 On  _(disabled)_
+- Circuit 11 On  _(disabled)_
+- Circuit 12 On  _(disabled)_
+- Circuit 13 On  _(disabled)_
+- Circuit 14 On  _(disabled)_
+- Circuit 15 On  _(disabled)_
+- Circuit 16 On  _(disabled)_
+- Circuit 17 On  _(disabled)_
+- Circuit 18 On  _(disabled)_
+- Circuit 19 On  _(disabled)_
+- Circuit 20 On  _(disabled)_
+- Circuit 21 On  _(disabled)_
+- Circuit 22 On  _(disabled)_
+- Circuit 23 On  _(disabled)_
+- Circuit 24 On  _(disabled)_
+- Circuit 25 On  _(disabled)_
+- Circuit 26 On  _(disabled)_
+- Circuit 27 On  _(disabled)_
+- Circuit 28 On  _(disabled)_
+- Circuit 29 On  _(disabled)_
+- Circuit 30 On  _(disabled)_
+- Circuit 31 On  _(disabled)_
+- Circuit 32 On  _(disabled)_
+- Circuit 33 On  _(disabled)_
+- Circuit 34 On  _(disabled)_
+- Circuit 35 On  _(disabled)_
+- Circuit 36 On  _(disabled)_
+- Circuit 37 On  _(disabled)_
+- Circuit 38 On  _(disabled)_
+- Circuit 39 On  _(disabled)_
+- Circuit 40 On  _(disabled)_
 
 </p></details>
 
-<details><summary> OCEAN_PRO <i>(sensors: 73, binary_sensors: 1)</i> </summary>
+<details><summary> OCEAN_PRO <i>(sensors: 85, binary_sensors: 1)</i> </summary>
 <p>
 
 *Sensors*
@@ -1355,9 +1577,21 @@ from Home Assistant.
 - Grid Power
 - Battery Pack Voltage  _(disabled)_
 - Battery Packs Online  _(disabled)_
-- Battery Pack Current (raw)  _(disabled)_
-- Battery Power
+- Battery Pack Current  _(disabled)_
+- Total Charge Energy
+- Total Discharge Energy
+- Stored Energy
+- Full Energy  _(disabled)_
+- Cycles
+- State of Health
+- Cycle State of Health  _(disabled)_
+- Max Cell Volts  _(disabled)_
+- Min Cell Volts  _(disabled)_
+- Max Cell Temperature  _(disabled)_
+- Min Cell Temperature  _(disabled)_
+- Charge Remaining Time
 - Discharge Remaining Time
+- Battery Power
 - PCS Phase A Voltage
 - PCS Phase A Current
 - PCS Phase A Power
@@ -2123,7 +2357,7 @@ from Home Assistant.
 
 </p></details>
 
-<details><summary> WAVE_3 <i>(sensors: 17, switches: 2, sliders: 1, selects: 3)</i> </summary>
+<details><summary> WAVE_3 <i>(sensors: 18, switches: 2, sliders: 1, selects: 3)</i> </summary>
 <p>
 
 *Sensors*
@@ -2144,6 +2378,7 @@ from Home Assistant.
 - Condenser Temp  _(disabled)_
 - Evaporator Temp  _(disabled)_
 - BMS Error Code  _(disabled)_
+- Status
 
 *Switches*
 - Beeper
