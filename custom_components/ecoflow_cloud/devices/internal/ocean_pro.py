@@ -22,7 +22,7 @@ Both devices are read-only: sensors only, no control entities.
 import logging
 import struct
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from typing import Any, override
 
 from homeassistant.components.binary_sensor import BinarySensorEntity
@@ -40,6 +40,7 @@ from custom_components.ecoflow_cloud.devices import const
 from custom_components.ecoflow_cloud.devices.internal.delta_pro_3 import DeltaPro3
 from custom_components.ecoflow_cloud.devices.internal.smart_home_panel_3 import (
     WIRE_F32,
+    WIRE_LEN,
     WIRE_VARINT,
     FieldMap,
     SmartHomePanel3,
@@ -217,6 +218,26 @@ CHG_DSG_DISCHARGING, CHG_DSG_CHARGING = 1, 2
 # The inverter's own ceiling (99 d 23 h 59 min), sent when the battery is close to idle. A 43 kWh
 # bank passes RemainSensorEntity's 5000 min below ~450 W of discharge, which read as 0 left.
 REM_TIME_MAX_MIN = 143_999
+# --- Active errors ------------------------------------------------------------
+# The error list the EcoFlow app shows, 254/21 (names from the app's dev_apl_comm.proto):
+# dev_errcode_list [627] holds the inverter's own codes and dev_accessory_errcode_list [629] one
+# item per accessory: its serial and its codes. Both are in every full snapshot (~2 min), empty
+# when there is no error, so an empty list clears the sensor. Captured 2026-12-25 with a battery
+# fault active: 629 carried serial HR52500... with codes [2821, 2825], exactly the app's two
+# "Battery error" entries. 627 was empty then, so its layout is from the proto alone.
+# That serial is NOT one of the serials the packs report about themselves (HR52ZA1...).
+TELEMETRY_CMD = (254, 21)
+F_DEV_ERRCODES = 627
+F_ACCESSORY_ERRCODES = 629
+# The packs' own BMS fault words, 32/177 [bp_glb_fault, 52], four u32 per pack, with the pack's
+# serial [product_sn, 3] and run state [bp_run_sta, 56]. In the same capture five packs read
+# 0,0,0,0 and run state 1; the sixth read 0,0,0,0x3050000 and run state 0, carrying no load. The
+# bits have no public meaning, so the words are shown raw. Keyed by serial, not by slot.
+F_BP_SERIAL = 3
+F_BP_FAULT = 52
+F_BP_RUN_STATE = 56
+NO_ERROR = "none"
+STATE_MAX_LEN = 255  # Home Assistant rejects longer states
 
 # --- Status frame (254/22): grid metering, DC-bus, fault register ------------
 # These ride cmdFunc=254 cmdId=22 (the status frame), NOT the 254/21 telemetry burst that
@@ -357,6 +378,43 @@ def _decode_envelopes(raw_data: bytes) -> Iterator[tuple[Any, Any, dict[str, Any
             yield flat.get(P_CMDFUNC), flat.get(P_CMDID), flat
 
 
+def _raw_messages(raw_data: bytes) -> Iterator[tuple[tuple[Any, Any], FieldMap]]:
+    """Yield ((cmdFunc, cmdId), fields) for each message in a frame, keeping repeated fields.
+
+    _decode_envelopes flattens to one value per path, which loses repeated and packed fields.
+    """
+    for wire, message in _parse_fields(raw_data).get(1, []):
+        if wire != WIRE_LEN:
+            continue
+        header = _parse_fields(message)
+        pdata = _first(header, 1, WIRE_LEN)
+        if pdata:
+            yield (_first(header, 8, WIRE_VARINT), _first(header, 9, WIRE_VARINT)), _parse_fields(pdata)
+
+
+def _uint_list(fields: FieldMap, no: int) -> list[int]:
+    """All values of a repeated uint32 field, packed or not."""
+    out: list[int] = []
+    for wire, value in fields.get(no, []):
+        if wire == WIRE_VARINT:
+            out.append(value)
+        elif wire == WIRE_LEN:
+            pos = 0
+            while pos < len(value):
+                number, pos = _pb_read_varint(value, pos)
+                out.append(number)
+    return out
+
+
+def _state(parts: Iterable[str]) -> str:
+    """Join the parts into a sensor state, NO_ERROR when there are none."""
+    return ", ".join(parts)[:STATE_MAX_LEN] or NO_ERROR
+
+
+def _text(fields: FieldMap, no: int) -> str:
+    return (_first(fields, no, WIRE_LEN) or b"").decode("ascii", "replace")
+
+
 # A stall is surfaced only after this long with no augmented field decoded — long enough that
 # normal frame-type interleaving never trips it, short enough to notice a real outage. Every
 # MQTT message counts as a frame here (status and get/set topics too, not only telemetry), so
@@ -407,6 +465,19 @@ class _EnvelopeHealth:
 
 class NamedCircuitOn(_CircuitNamed, MiscBinarySensorEntity):
     """Per-circuit on/off, named from the panel's own circuit label like the circuit sensors."""
+
+
+class ErrorSensorEntity(MiscSensorEntity):
+    """Also writes when only an attribute changed: packs report one at a time, mostly as "none"."""
+
+    _last_attributes = ""
+
+    @override
+    def _update_value(self, val: Any) -> bool:
+        attributes = repr(self.extra_state_attributes)
+        changed = attributes != self._last_attributes
+        self._last_attributes = attributes
+        return super()._update_value(val) or changed
 
 
 class BankRemainSensorEntity(RemainSensorEntity):
@@ -558,6 +629,10 @@ class OceanProInverter(DeltaPro3):
         # _decode_battery_pack and _decode_remaining_time.
         self._bp_online: int | None = None
         self._chg_dsg_state: int | None = None
+        # Active errors by source field, and the fault words of each pack by serial; see
+        # F_DEV_ERRCODES and F_BP_FAULT.
+        self._errors: dict[int, list[dict[str, Any]]] = {}
+        self._pack_faults: dict[str, dict[str, Any]] = {}
         self._health = _EnvelopeHealth("OceanProInverter")
 
     @override
@@ -608,6 +683,10 @@ class OceanProInverter(DeltaPro3):
             MilliVoltSensorEntity(client, self, "bp_cell_min_vol", const.MIN_CELL_VOLT, enabled=False, diagnostic=True),
             TempSensorEntity(client, self, "bp_max_cell_temp", const.MAX_CELL_TEMP, enabled=False, diagnostic=True),
             TempSensorEntity(client, self, "bp_min_cell_temp", const.MIN_CELL_TEMP, enabled=False, diagnostic=True),
+            # Active errors as the app lists them, and the packs' own fault words. The state holds
+            # the codes themselves, so a changed code is a state change and lands in history.
+            ErrorSensorEntity(client, self, "error_codes", "Error Codes").attr("error_list", "errors", []).with_icon("mdi:alert-circle-outline"),
+            ErrorSensorEntity(client, self, "bp_faults", "Battery Pack Faults").attr("bp_fault_list", "packs", []).with_icon("mdi:battery-alert-variant-outline"),
             BankRemainSensorEntity(client, self, "cms_chg_rem_time", const.CHARGE_REMAINING_TIME),
             BankRemainSensorEntity(client, self, "cms_dsg_rem_time", const.DISCHARGE_REMAINING_TIME),
             # Battery power, the inverter's own figure (254/21 field 518, signed:
@@ -697,6 +776,12 @@ class OceanProInverter(DeltaPro3):
         ``_decode_message_by_type`` on the base's extracted pdata as before.
         """
         result = super()._prepare_data(raw_data)
+        try:
+            errors = self._decode_errors(raw_data)
+            if errors:
+                result.setdefault("params", {}).update(errors)
+        except Exception as e:  # reverse-engineered payload; never break the base decode
+            _LOGGER.debug("Ocean Pro error list skipped: %s", e)
         extracted = False
         exc: Exception | None = None
         try:
@@ -717,6 +802,45 @@ class OceanProInverter(DeltaPro3):
             self._health.ok()
         self._health.frame(exc)
         return result
+
+    def _decode_errors(self, raw_data: bytes) -> dict[str, Any]:
+        """Active error codes and pack fault words — see F_DEV_ERRCODES and F_BP_FAULT."""
+        params: dict[str, Any] = {}
+        for cmd, fields in _raw_messages(raw_data):
+            if cmd == TELEMETRY_CMD:
+                if F_DEV_ERRCODES in fields:
+                    own = _parse_fields(_first(fields, F_DEV_ERRCODES, WIRE_LEN) or b"")
+                    self._errors[F_DEV_ERRCODES] = [{"serial_number": self.device_info.sn, "codes": _uint_list(own, 1)}]
+                if F_ACCESSORY_ERRCODES in fields:
+                    items = _parse_fields(_first(fields, F_ACCESSORY_ERRCODES, WIRE_LEN) or b"").get(1, [])
+                    accessories = [_parse_fields(item) for wire, item in items if wire == WIRE_LEN]
+                    self._errors[F_ACCESSORY_ERRCODES] = [
+                        {"serial_number": _text(item, 1), "codes": _uint_list(item, 2)} for item in accessories
+                    ]
+                if F_DEV_ERRCODES in fields or F_ACCESSORY_ERRCODES in fields:
+                    # Other devices of this proto pad the list with zeros, which are not errors.
+                    listed = [
+                        {**error, "codes": codes}
+                        for _field, errors in sorted(self._errors.items())
+                        for error in errors
+                        if (codes := [code for code in error["codes"] if code])
+                    ]
+                    params["error_list"] = listed
+                    params["error_codes"] = _state(", ".join(map(str, e["codes"])) for e in listed)
+            elif cmd == BATTERY_PACK_CMD and F_BP_FAULT in fields:
+                serial = _text(fields, F_BP_SERIAL)
+                self._pack_faults[serial] = {
+                    "serial_number": serial,
+                    "fault_words": [f"0x{word:08x}" for word in _uint_list(fields, F_BP_FAULT)],
+                    "faulted": any(_uint_list(fields, F_BP_FAULT)),
+                    "run_state": _first(fields, F_BP_RUN_STATE, WIRE_VARINT),
+                }
+                packs = [self._pack_faults[sn] for sn in sorted(self._pack_faults)]
+                params["bp_fault_list"] = packs
+                params["bp_faults"] = _state(
+                    f"{p['serial_number']} {'/'.join(p['fault_words'])}" for p in packs if p["faulted"]
+                )
+        return params
 
     def _decode_status_fields(self, flat: dict[str, Any], params: dict[str, Any]) -> bool:
         """Grid metering + DC-bus from a 254 status frame (path 1.1.<field>).

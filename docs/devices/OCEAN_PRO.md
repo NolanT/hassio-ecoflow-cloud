@@ -18,6 +18,8 @@
 - Min Cell Volts (`bp_cell_min_vol`)   _(disabled)_
 - Max Cell Temperature (`bp_max_cell_temp`)   _(disabled)_
 - Min Cell Temperature (`bp_min_cell_temp`)   _(disabled)_
+- Error Codes (`error_codes`)
+- Battery Pack Faults (`bp_faults`)
 - Charge Remaining Time (`cms_chg_rem_time`)
 - Discharge Remaining Time (`cms_dsg_rem_time`)
 - Battery Power (`ocean_batt_pwr`)

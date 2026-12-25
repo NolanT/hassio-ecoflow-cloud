@@ -1505,7 +1505,7 @@
 
 </p></details>
 
-<details><summary> OCEAN_PRO <i>(sensors: 85, binary_sensors: 1)</i> </summary>
+<details><summary> OCEAN_PRO <i>(sensors: 87, binary_sensors: 1)</i> </summary>
 <p>
 
 *Sensors*
@@ -1526,6 +1526,8 @@
 - Min Cell Volts  _(disabled)_
 - Max Cell Temperature  _(disabled)_
 - Min Cell Temperature  _(disabled)_
+- Error Codes
+- Battery Pack Faults
 - Charge Remaining Time
 - Discharge Remaining Time
 - Battery Power
